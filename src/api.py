@@ -1,6 +1,13 @@
 from fastapi import FastAPI, UploadFile, File
 import pandas as pd
 
+from preprocessing import (
+    detect_peaks,
+    calculate_heart_rate,
+    bandpass_filter,
+    calculate_hrv
+)
+
 app = FastAPI()
 
 
@@ -13,10 +20,23 @@ def root():
 async def analyze(file: UploadFile = File(...)):
     df = pd.read_csv(file.file)
 
-    # 暫時用簡單方式計算（之後會換成真正 PPG）
-    heart_rate = len(df)
+    signal = df.iloc[:, 0].values
+
+    # 🔥 新增 filtering
+    filtered_signal = bandpass_filter(signal)
+
+    # 🔥 peak detection
+    peaks = detect_peaks(filtered_signal, distance=20)
+
+    # 🔥 heart rate
+    heart_rate = calculate_heart_rate(peaks)
+
+    # 🔥 HRV
+    hrv = calculate_hrv(peaks)
 
     return {
         "heart_rate": heart_rate,
+        "hrv": hrv,
+        "num_peaks": int(len(peaks)),
         "status": "ok"
     }
