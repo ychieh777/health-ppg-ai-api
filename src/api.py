@@ -1,5 +1,6 @@
 from fastapi import FastAPI, UploadFile, File
 import pandas as pd
+from model import classify_health
 
 from preprocessing import (
     detect_peaks,
@@ -33,10 +34,13 @@ async def analyze(file: UploadFile = File(...)):
 
     # 🔥 HRV
     hrv = calculate_hrv(peaks)
+    result = classify_health(heart_rate, hrv)
 
     return {
         "heart_rate": heart_rate,
         "hrv": hrv,
         "num_peaks": int(len(peaks)),
-        "status": "ok"
+        "status": result["hr_status"],
+        "risk_level": result["risk_level"],
+        "message": result["message"]
     }
