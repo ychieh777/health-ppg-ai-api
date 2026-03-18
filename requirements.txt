@@ -1,8 +1,8 @@
 fastapi
 uvicorn
-numpy
 pandas
+numpy
 scipy
 scikit-learn
 matplotlib
-pytest
+python-multipart
